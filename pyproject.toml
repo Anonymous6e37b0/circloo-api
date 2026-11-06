@@ -3,7 +3,11 @@ name = "circloo-api"
 version = "0.1.0"
 description = "Add your description here"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "pillow>=13.0.0",
+    "pydantic>=2.14.3",
+    "requests>=2.34.2",
+]
 
 [build-system]
 requires = ["uv_build>=0.9.10,<0.10.0"]
