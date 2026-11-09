@@ -67,7 +67,7 @@ class Level():
         color: Color
         content: Annotated[Level.Data | None, BeforeValidator(lambda v: None if v == "please-request" else v)]
         creation_time: datetime = Field(alias="creationTime")
-        creator: Annotated[User | None, BeforeValidator(lambda v: None if v == "" else v)]
+        creator: User
         description: str | None
         # device_id: str = Field(alias="deviceID") # unused?
         featured: bool
