@@ -49,8 +49,16 @@ class LevelAdvancedInfo(BaseModel):
 
 class Level():
     _data: _Data
+    raw: dict[str, Any]
 
     def __init__(self, data: dict[str, Any]):
+        data = data.copy()
+
+        # old levels used null instead of an empty string for unset walkthroughs or descriptions
+        data["walkthroughLink"] = data["walkthroughLink"] or ""
+        data["description"] = data["description"] or ""
+
+        self.raw = data
         self._data = self._Data.model_validate(data)
 
     class _Data(BaseModel):
@@ -60,7 +68,7 @@ class Level():
             if v == 0x7FFFFFFF:
                 return None
             return v
-        
+
         additional_info: Level.AdditionalInfo = Field(alias="additionalInfo")
         global_record: Annotated[Level.Frames | None, AfterValidator(_validate_global_record)] = Field(alias="bestScore", ge=0, lt=0x80000000)
         # best_score_log: None = Field(alias="bestScoreLog") # unused?
@@ -68,7 +76,7 @@ class Level():
         content: Annotated[Level.Data | None, BeforeValidator(lambda v: None if v == "please-request" else v)]
         creation_time: datetime = Field(alias="creationTime")
         creator: User
-        description: str | None
+        description: str
         # device_id: str = Field(alias="deviceID") # unused?
         featured: bool
         id_: Level.ID = Field(alias="id")
@@ -82,7 +90,7 @@ class Level():
         global_playtime_players: int = Field(alias="totalPlayTimePeople")
         stars: int = Field(alias="upvotes")
         version: Level.Version
-        walkthrough_link: str | None = Field(alias="walkthroughLink")
+        walkthrough_link: str = Field(alias="walkthroughLink")
 
     class AdditionalInfo(BaseModel):
         _kv_re: ClassVar[re.Pattern[str]] = re.compile(r"^([^=]+)(?:=(.*))?$")
@@ -150,11 +158,11 @@ class Level():
 
     def advanced_info(self, api: API) -> LevelAdvancedInfo:
         return api.get_level_advanced_info(self.id_)
-    
+
     @property
     def additional_info(self) -> AdditionalInfo:
         return self._data.additional_info
-    
+
     @property
     def global_record(self) -> Frames | None:
         return self._data.global_record
@@ -182,17 +190,17 @@ class Level():
         return self._data.creation_time
 
     @property
-    def creator(self) -> User | None:
+    def creator(self) -> User:
         return self._data.creator
-    
+
     @property
-    def description(self) -> str | None:
+    def description(self) -> str:
         return self._data.description
 
     @property
     def featured(self) -> bool:
         return self._data.featured
-    
+
     @property
     def id_(self) -> ID:
         return self._data.id_
@@ -204,7 +212,7 @@ class Level():
     @property
     def moderation_status(self) -> ModerationStatus:
         return self._data.moderation_status
-    
+
     @property
     def name(self) -> str:
         return self._data.name
@@ -212,7 +220,7 @@ class Level():
     @property
     def finishers(self) -> int:
         return self._data.finishers
-    
+
     @property
     def players(self) -> int:
         return self._data.players
@@ -220,11 +228,11 @@ class Level():
     @property
     def completions(self) -> int:
         return self._data.completions
-    
+
     @property
     def global_playtime(self) -> Frames:
         return self._data.global_playtime
-    
+
     @property
     def global_playtime_players(self) -> int:
         return self._data.global_playtime_players
@@ -238,13 +246,13 @@ class Level():
     @property
     def stars(self) -> int:
         return self._data.stars
-    
+
     @property
     def version(self) -> Version:
         return self._data.version
-    
+
     @property
-    def walkthrough_link(self) -> str | None:
+    def walkthrough_link(self) -> str:
         return self._data.walkthrough_link
 
     # bit of a hack to make pydantic work with this class
