@@ -6,13 +6,15 @@ from pydantic import BaseModel, Field
 
 from .types import Collection, Level, LevelAdvancedInfo, User
 
-HOST: str = "circloolevelshare20221019161816.azurewebsites.net"
 GAME_VERSION: float = 999.0
 COLLECTIONS_VERSION: float = 2.0
 
+DEVICE_ID: str = "0" # de-facto default
+USER_AGENT: str = "circloO API" # courtesy for the server
+
 @final
 class API:
-    def __init__(self, device_id: str, user_agent: str, host: str = HOST):
+    def __init__(self, host: str, *, device_id: str = DEVICE_ID, user_agent: str = USER_AGENT):
         self.host = host
         self.base = f"https://{self.host}/api/"
         self.device_id = device_id
